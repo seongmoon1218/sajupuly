@@ -59,6 +59,23 @@
     <meta name="google-adsense-account" content="ca-pub-4899170525869163">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4899170525869163"
          crossorigin="anonymous"></script>
+    <script>
+        /*
+         * AdSense ad unit slots.
+         * Each value must be the numeric slot ID of a real ad unit created in the
+         * AdSense console. While a slot is left empty (""), that unit stays hidden:
+         * no empty "Advertisement" box, no adsbygoogle console errors and no layout
+         * shift. Paste the real slot IDs here (keyed by position) to enable the units.
+         */
+        window.SAJUPULY_ADSENSE = {
+            client: 'ca-pub-4899170525869163',
+            slots: {
+                top: '',     // AD UNIT 1 — above the fold (horizontal)
+                inline: '',  // AD UNIT 2 — in-content (rectangle)
+                bottom: ''   // AD UNIT 3 — below results (auto)
+            }
+        };
+    </script>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Serif+KR:wght@300;400;700&display=swap');
@@ -882,6 +899,7 @@
             text-align: center;
             position: relative;
         }
+        .ad-unit[hidden] { display: none; }
         .ad-unit-label {
             font-size: 0.62rem;
             letter-spacing: 0.15em;
@@ -969,15 +987,14 @@
     </section>
 
     <!-- AD UNIT 1: Above the fold — leaderboard / responsive banner -->
-    <div class="ad-unit">
+    <!-- Shown only when window.SAJUPULY_ADSENSE.slots.top holds a real slot ID. -->
+    <div class="ad-unit" data-ad-unit="top" hidden>
         <div class="ad-unit-label">Advertisement</div>
         <ins class="adsbygoogle"
              style="display:block"
              data-ad-client="ca-pub-4899170525869163"
-             data-ad-slot="XXXXXXXXXX"
              data-ad-format="horizontal"
              data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </div>
 
     <!-- FORM -->
@@ -1083,15 +1100,14 @@
         </div>
 
         <!-- AD UNIT 2: In-content — between Element Balance and Personality -->
-        <div class="ad-unit ad-unit-inline">
+        <!-- Shown only when window.SAJUPULY_ADSENSE.slots.inline holds a real slot ID. -->
+        <div class="ad-unit ad-unit-inline" data-ad-unit="inline" hidden>
             <div class="ad-unit-label">Advertisement</div>
             <ins class="adsbygoogle"
                  style="display:block"
                  data-ad-client="ca-pub-4899170525869163"
-                 data-ad-slot="XXXXXXXXXX"
                  data-ad-format="rectangle"
                  data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
 
         <!-- PERSONALITY -->
@@ -1151,15 +1167,14 @@
     </section>
 
     <!-- AD UNIT 3: Below results / above footer — engaged readers -->
-    <div class="ad-unit">
+    <!-- Shown only when window.SAJUPULY_ADSENSE.slots.bottom holds a real slot ID. -->
+    <div class="ad-unit" data-ad-unit="bottom" hidden>
         <div class="ad-unit-label">Advertisement</div>
         <ins class="adsbygoogle"
              style="display:block"
              data-ad-client="ca-pub-4899170525869163"
-             data-ad-slot="XXXXXXXXXX"
              data-ad-format="auto"
              data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </div>
 
 
@@ -1195,7 +1210,7 @@
         ⚠️ This reading is for cultural exploration and personal reflection only. It does not constitute professional advice of any kind.
     </p>
     <p style="margin-top:10px; font-size:0.72rem; opacity:0.4;">
-        © 2025 Saju Puly. All rights reserved. · This site uses Google AdSense to display advertisements. Third-party cookies may be used.
+        © <span id="footer-year">2026</span> Saju Puly. All rights reserved. · This site uses Google AdSense to display advertisements. Third-party cookies may be used.
     </p>
 </footer>
 
@@ -1714,6 +1729,41 @@ function calculateSaju() {
         });
     }, 100);
 }
+</script>
+
+<script>
+// ── Footer year ───────────────────────────────────────────────────
+(function(){
+    var yearEl = document.getElementById('footer-year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+})();
+
+// ── AdSense ad unit activation ────────────────────────────────────
+// An ad unit is revealed and pushed only when its slot ID in
+// window.SAJUPULY_ADSENSE.slots (see <head>) is a real numeric ID.
+// Unconfigured units stay hidden — no empty box, no console errors, no CLS.
+(function(){
+    var cfg = window.SAJUPULY_ADSENSE || {};
+    var slots = cfg.slots || {};
+    function isValidSlot(id){
+        return typeof id === 'string' && /^\d{6,}$/.test(id.trim());
+    }
+    document.querySelectorAll('.ad-unit[data-ad-unit]').forEach(function(unit){
+        var slot = String(slots[unit.getAttribute('data-ad-unit')] || '').trim();
+        var ins = unit.querySelector('ins.adsbygoogle');
+        if (!ins || !isValidSlot(slot)) {
+            unit.hidden = true;
+            return;
+        }
+        ins.setAttribute('data-ad-slot', slot);
+        unit.hidden = false;
+        try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {
+            unit.hidden = true;
+        }
+    });
+})();
 </script>
 
 </body>

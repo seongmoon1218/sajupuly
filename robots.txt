@@ -1,0 +1,5 @@
+# robots.txt for https://sajupuly.pages.dev
+User-agent: *
+Allow: /
+
+Sitemap: https://sajupuly.pages.dev/sitemap.xml
